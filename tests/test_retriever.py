@@ -84,8 +84,22 @@ def test_retrieval_config_validation():
             RetrievalConfig(collection_name="col_v1", bm25_weight=invalid_weight)
 
 
+def test_retrieved_chunk_page_and_document_metadata():
+    payload = _make_chunk().model_dump(exclude={"document_metadata"})
+    assert RetrievedChunk.model_validate(payload).document_metadata == {}
+    metadata = {"company_name": "Acme"}
+    assert RetrievedChunk.model_validate(
+        {**payload, "document_metadata": metadata}
+    ).document_metadata == metadata
+
+    with pytest.raises(ValidationError, match="page"):
+        RetrievedChunk.model_validate({**payload, "page": 0})
+
+
 def test_qdrant_retriever_retrieve_and_batching():
-    chunk_a = _make_chunk("doc_a:p1:c0", document_id="doc_a", score=0.9)
+    chunk_a = _make_chunk("doc_a:p1:c0", document_id="doc_a", score=0.9).model_copy(
+        update={"document_metadata": {"company_name": "Acme"}}
+    )
     chunk_b = _make_chunk("doc_b:p2:c0", document_id="doc_b", page=2, score=0.7)
 
     embedder = Mock()

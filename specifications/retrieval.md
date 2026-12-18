@@ -36,7 +36,7 @@ Retrieval outputs structured chunk objects (`RetrievedChunk` → `RerankedChunk`
 | `batch_size` | `32` | Positive integer (`>= 1`) per `query_batch_points` RPC. |
 | `bm25_weight` | `0.0` | Finite, nonnegative BM25 fusion weight. `0.0` selects dense search. Positive values enable hybrid search with a fixed dense weight of `1.0`. |
 
-`RetrievedChunk` (frozen Pydantic model) carries flat citation payload fields (`chunk_id`, `document_id`, `page`, `chunk_index`, `token_count`, `char_start`, `char_end`, `text`) plus the Qdrant `score`. The indexed cosine collection returns cosine similarity in dense mode and the weighted reciprocal rank fusion (RRF) score in hybrid mode.
+`RetrievedChunk` (frozen Pydantic model) carries flat citation payload fields (`chunk_id`, `document_id`, `page`, `chunk_index`, `token_count`, `char_start`, `char_end`, `text`) plus the Qdrant `score`. The `page` field is the original 1-based PDF page number and must be at least 1. The optional `document_metadata` field is a `dict[str, str]` that defaults to an empty mapping, including for existing indexed payloads without this field. The indexed cosine collection returns cosine similarity in dense mode and the weighted reciprocal rank fusion (RRF) score in hybrid mode.
 
 ### Behavior
 
@@ -80,6 +80,8 @@ Run ZeRank and Qwen in separate Python processes. ZeRank's loader replaces `Cros
 | `model_dtype` | `None` | Optional `"float32"` or `"float16"` model loader dtype. ZeRank loads its scoring weights with its own automatic dtype. |
 
 `RerankedChunk` (frozen Pydantic model) composes `chunk: RetrievedChunk` and `rerank_score: float`, preserving the first-stage `chunk.score` alongside the cross-encoder score.
+
+Pass the selected `RerankedChunk.chunk` objects in reranked order to the [generator](generation.md). Non-empty `document_metadata` is included in the model's evidence context.
 
 ### Behavior
 

@@ -6,7 +6,7 @@ A compact financial-report RAG engineering project built on the 100 annual repor
 
 The PDF parsing baseline, page renderer, token-based chunker, and embedding stage are implemented. Parsing produces structured JSON with OCR, layout-aware reading order, native table extraction, and conservative year/value chart recovery. Rendering turns each parsed report into markdown page text. Chunking splits each page into overlapping text chunks with source offsets and citation metadata. Embedding converts those chunks into dense vectors. Indexing validates and uploads the embedding run to Qdrant with dense vectors, citation payloads, report filtering, and BM25 text indexing.
 
-[Retrieval](specifications/retrieval.md) supports report routing, dense search, BM25 hybrid search, and cross-encoder reranking. Pipeline integration and answer generation are pending.
+[Retrieval](specifications/retrieval.md) supports report routing, dense search, BM25 hybrid search, and cross-encoder reranking. [Generation](specifications/generation.md) produces grounded structured answers with resolved citations, token usage, and concurrent batch execution through the OpenAI Responses API. Pipeline integration and evaluation execution are pending.
 
 ## Setup
 
@@ -92,6 +92,12 @@ Existing collections and published manifests are never overwritten.
 
 If the repository moved since embedding, pass `--chunks-dir data/processed/chunks/c384_o64`.
 Source hashes must still match. See the [indexing specification](specifications/indexing.md).
+
+## Generation
+
+`OpenAIGenerator` accepts a question and selected `RetrievedChunk` objects, calls the OpenAI Responses API with a structured output schema, and returns an answer with an evidence sufficiency flag and chunk-level citations. It also supports task-specific schemas and concurrent batch generation.
+
+Set `OPENAI_API_KEY` in the process environment and supply an `AsyncOpenAI` client and `GenerationConfig` with the selected model. Generation is currently exposed as an asynchronous Python API. See the [generation specification](specifications/generation.md) for usage, configuration, and failure handling.
 
 ## Evaluation
 

@@ -18,4 +18,6 @@ The prompt can request `N/A` when the report provides insufficient evidence. The
 
 Each reference is `<document_id>:<zero_based_pdf_index>`, counting from the first physical page of the PDF. A complete evidence set covers every pool with at least one cited page from that pool. For q064, one pool supports the two-year total and the other supports openings in 2022. An empty pool list indicates that the question has no gold retrieval references.
 
-The split configuration pins the 30 holdout IDs. The other 70 IDs belong to development. The generator checks both source hashes and the expected counts by question kind, answer category, and reference availability before publishing the datasets. See the [evaluation README](../evaluation/README.md) for the stratum counts and usage protocol.
+The [generator](generation.md) returns chunk-level citations with original 1-based PDF page numbers. Convert each citation to `<document_id>:<page - 1>` when comparing against benchmark references, treating citations from the same document and page as a single page reference.
+
+The split configuration pins the 30 holdout IDs. The other 70 IDs belong to development. The split generator checks both source hashes and the expected counts by question kind, answer category, and reference availability before publishing the datasets. See the [evaluation README](../evaluation/README.md) for the stratum counts and usage protocol.

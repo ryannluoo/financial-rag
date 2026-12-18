@@ -46,13 +46,14 @@ class RetrievedChunk(BaseModel):
 
     chunk_id: str = Field(min_length=1)
     document_id: str = Field(min_length=1)
-    page: int
+    page: int = Field(ge=1)
     chunk_index: int
     token_count: int
     char_start: int
     char_end: int
     text: str
     score: float = Field(description="Cosine similarity in dense search or the RRF score in hybrid search.")
+    document_metadata: dict[str, str] = Field(default_factory=dict)
 
 
 class QdrantRetriever:
